@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Wallet,
 } from 'lucide-react'
-import fieldwork from './assets/climate-fieldwork.png'
+import fieldwork from './assets/climate-fieldwork.jpg'
 import { TransactionToast } from './components/TransactionToast'
 import { WalletDialog } from './components/WalletDialog'
 import { useProofline } from './hooks/useProofline'
@@ -74,7 +74,7 @@ function App() {
             <div className="eyebrow-row"><span className="eyebrow">PUBLIC GOODS / 03</span><span className="verified-label"><ShieldCheck size={14} /> Verified contract</span></div>
             <h1>{campaign?.title ?? 'Loading campaign ledger…'}</h1>
             <p>A milestone-gated funding round for a shared flood-risk dataset. Capital stays in the contract until backers approve delivered work.</p>
-            <div className="builder-line"><span>BUILDER</span><strong>{short(campaign?.builder)}</strong><span className="reputation"><Check size={13} /> 3 proofs completed</span></div>
+            <div className="builder-line"><span>BUILDER</span><strong>{short(campaign?.builder)}</strong><span className="reputation"><Check size={13} /> On-chain delivery record</span></div>
           </div>
           <figure className="project-image">
             <img alt="Field team installing an urban water monitoring sensor" src={fieldwork} />
@@ -151,7 +151,7 @@ function App() {
         </div>
       </main>
 
-      <footer className="site-footer"><span>PROOFLINE · ORANGE BELT</span><span>Built on Stellar / Protocol 25</span><a href="https://github.com/MoonIronTR/stellar-orange-belt" rel="noreferrer" target="_blank"><Code2 size={15} /> Source</a></footer>
+      <footer className="site-footer"><span>PROOFLINE · ORANGE BELT</span><span>Built on Stellar / Testnet</span><a href="https://github.com/MoonIronTR/stellar-orange-belt" rel="noreferrer" target="_blank"><Code2 size={15} /> Source</a></footer>
       {walletOpen && <WalletDialog availability={proofline.availability} connecting={proofline.connecting} onClose={() => setWalletOpen(false)} onConnect={connect} />}
       <TransactionToast error={proofline.error} transaction={proofline.transaction} onClose={proofline.clearError} />
     </div>

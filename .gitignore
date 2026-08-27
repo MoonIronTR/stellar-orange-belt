@@ -17,6 +17,7 @@ contracts/target
 test-results
 playwright-report
 .tools
+artifacts
 
 # Editor directories and files
 .vscode/*
