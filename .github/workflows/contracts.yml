@@ -1,0 +1,48 @@
+name: Deploy Contracts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testnet:
+    name: Stellar Testnet
+    runs-on: ubuntu-latest
+    environment: testnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: cargo-bins/cargo-binstall@main
+      - run: cargo binstall --no-confirm stellar-cli
+      - name: Configure deployer
+        env:
+          STELLAR_SECRET_KEY: ${{ secrets.STELLAR_SECRET_KEY }}
+        run: printf '%s' "$STELLAR_SECRET_KEY" | stellar keys add orange-deployer --secret-key
+      - name: Build contracts
+        run: stellar contract build --manifest-path contracts/Cargo.toml --optimize=false
+      - name: Deploy and initialize
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE="$(stellar keys address orange-deployer)"
+          TOKEN="$(stellar contract asset id --asset native --network testnet)"
+          REPUTATION="$(stellar contract deploy --wasm contracts/target/wasm32v1-none/release/reputation.wasm --source orange-deployer --network testnet)"
+          ESCROW="$(stellar contract deploy --wasm contracts/target/wasm32v1-none/release/milestone_escrow.wasm --source orange-deployer --network testnet)"
+          DEADLINE="$(( $(date +%s) + 2592000 ))"
+          stellar contract invoke --id "$REPUTATION" --source orange-deployer --network testnet -- initialize --admin "$SOURCE"
+          stellar contract invoke --id "$ESCROW" --source orange-deployer --network testnet -- initialize --builder "$SOURCE" --token "$TOKEN" --reputation "$REPUTATION" --title "Open climate data index" --goal 750000000 --deadline "$DEADLINE"
+          stellar contract invoke --id "$REPUTATION" --source orange-deployer --network testnet -- set_writer --writer "$ESCROW"
+          {
+            echo "## Testnet deployment"
+            echo "- Escrow: \`$ESCROW\`"
+            echo "- Reputation: \`$REPUTATION\`"
+            echo "- Deployer: \`$SOURCE\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "escrow=$ESCROW" >> "$GITHUB_OUTPUT"
+          echo "reputation=$REPUTATION" >> "$GITHUB_OUTPUT"
+          echo "source=$SOURCE" >> "$GITHUB_OUTPUT"
