@@ -12,6 +12,7 @@
     "contract:test": "cargo test --manifest-path contracts/Cargo.toml",
     "contract:fmt": "cargo fmt --manifest-path contracts/Cargo.toml --all -- --check",
     "contract:build": "stellar contract build --manifest-path contracts/Cargo.toml --optimize=false",
+    "audit:prod": "npm audit --omit=dev --audit-level=moderate",
     "check": "npm run lint && npm run test && npm run build",
     "preview": "vite preview"
   },
@@ -32,5 +33,10 @@
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
     "vitest": "^4.1.11"
+  },
+  "overrides": {
+    "axios": "^1.18.0",
+    "protobufjs": "^7.6.5",
+    "uuid": "^11.1.1"
   }
 }

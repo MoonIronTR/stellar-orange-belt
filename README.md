@@ -69,6 +69,7 @@ Open `http://localhost:5173/stellar-orange-belt/`. The checked-in defaults point
 
 ```bash
 npm run lint
+npm run audit:prod
 npm run test
 npm run build
 npm run test:e2e
@@ -85,6 +86,7 @@ The contract suite covers funding, weighted approvals, release thresholds, XLM t
 - `.github/workflows/pages.yml`: builds `main` with repository variables and deploys the `dist` artifact to GitHub Pages.
 - `.github/workflows/contracts.yml`: manual testnet deployment using the protected `STELLAR_SECRET_KEY` environment secret.
 - `.npmrc` disables dependency lifecycle scripts because WalletsKit includes unused hardware-wallet transitive packages with non-portable install hooks.
+- Root overrides pin patched Axios, protobufjs and UUID releases; the production audit has no moderate, high or critical findings.
 
 After a contract deployment, update the three repository variables `ESCROW_CONTRACT_ID`, `REPUTATION_CONTRACT_ID` and `VIEW_SOURCE`, then rerun **Deploy Web**.
 
