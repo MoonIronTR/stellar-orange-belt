@@ -20,7 +20,7 @@ Proofline is a production-oriented milestone escrow for public-goods funding on 
 | Deployment workflow | Manual, secret-backed testnet workflow builds, deploys, initializes and links both contracts |
 | Mobile frontend | Responsive 390 px layout with no horizontal overflow, covered by Playwright |
 | Loading and errors | Explicit preparing, wallet approval, pending, success and failure states; provider and contract errors are normalized |
-| Tests | 8 contract tests, 10 frontend unit tests and 5 passing browser checks |
+| Tests | 8 contract tests, 13 frontend unit tests and 5 passing browser checks |
 | Production architecture | Isolated contract/client/UI layers, integer stroop accounting, environment config, least-privilege workflows and reproducible builds |
 
 ## Verified Testnet Deployment
@@ -73,12 +73,13 @@ npm run audit:prod
 npm run test
 npm run build
 npm run test:e2e
+npm run verify:submission
 cargo fmt --manifest-path contracts/Cargo.toml --all -- --check
 cargo test --manifest-path contracts/Cargo.toml
 stellar contract build --manifest-path contracts/Cargo.toml --optimize=false
 ```
 
-The contract suite covers funding, weighted approvals, release thresholds, XLM transfers, inter-contract reputation updates, refunds, duplicate approvals and reputation authorization. Frontend tests cover amount conversion, provider error classification, desktop rendering, wallet options and mobile overflow.
+The contract suite covers funding, weighted approvals, release thresholds, XLM transfers, inter-contract reputation updates, refunds, duplicate approvals and reputation authorization. Frontend tests cover amount conversion, provider error classification, event deduplication and ordering, desktop rendering, wallet options and mobile overflow. Event refreshes use an in-flight guard so a slow RPC request cannot create overlapping polling calls.
 
 ## CI/CD and Deployment
 

@@ -13,7 +13,8 @@
     "contract:fmt": "cargo fmt --manifest-path contracts/Cargo.toml --all -- --check",
     "contract:build": "stellar contract build --manifest-path contracts/Cargo.toml --optimize=false",
     "audit:prod": "npm audit --omit=dev --audit-level=moderate",
-    "check": "npm run lint && npm run test && npm run build",
+    "verify:submission": "node scripts/verify-submission.mjs",
+    "check": "npm run lint && npm run test && npm run build && npm run test:e2e && npm run verify:submission",
     "preview": "vite preview"
   },
   "dependencies": {

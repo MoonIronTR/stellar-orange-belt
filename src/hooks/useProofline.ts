@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AppError } from '../lib/errors'
 import { classifyError } from '../lib/errors'
+import { mergeLedgerEvents } from '../lib/events'
 import {
   contractArgs,
   fundTestnetAccount,
@@ -27,12 +28,6 @@ export interface TransactionState {
   hash?: string
 }
 
-function mergeEvents(current: LedgerEvent[], incoming: LedgerEvent[]) {
-  const events = new Map(current.map((event) => [event.id, event]))
-  incoming.forEach((event) => events.set(event.id, event))
-  return [...events.values()].sort((a, b) => b.ledger - a.ledger).slice(0, 20)
-}
-
 export function useProofline() {
   const [campaign, setCampaign] = useState<Campaign>()
   const [address, setAddress] = useState<string>()
@@ -49,8 +44,11 @@ export function useProofline() {
   const [error, setError] = useState<AppError>()
   const [transaction, setTransaction] = useState<TransactionState>({ phase: 'idle' })
   const cursor = useRef<string | undefined>(undefined)
+  const refreshInFlight = useRef(false)
 
   const refresh = useCallback(async () => {
+    if (refreshInFlight.current) return
+    refreshInFlight.current = true
     try {
       const nextCampaign = await getCampaign()
       const [nextApproval, eventPage] = await Promise.all([
@@ -59,13 +57,15 @@ export function useProofline() {
       ])
       setCampaign(nextCampaign)
       setApprovalTotal(nextApproval)
-      setEvents((current) => mergeEvents(current, eventPage.events))
+      setEvents((current) => mergeLedgerEvents(current, eventPage.events))
       cursor.current = eventPage.cursor || cursor.current
       setIsLive(true)
       setError(undefined)
     } catch (cause) {
       setIsLive(false)
       setError(classifyError(cause))
+    } finally {
+      refreshInFlight.current = false
     }
   }, [])
 
